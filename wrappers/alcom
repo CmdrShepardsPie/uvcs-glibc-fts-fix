@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# uvcs-glibc-fts-fix wrapper
+set -euo pipefail
+
+if [[ -n "${UVCS_FTS_FIX_LIB:-}" ]]; then
+    lib="${UVCS_FTS_FIX_LIB}"
+elif [[ -n "${HOME:-}" ]]; then
+    lib="${HOME}/.local/lib/libuvcs_fts_fix.so"
+else
+    printf 'Error: HOME and UVCS_FTS_FIX_LIB are both unset; cannot locate libuvcs_fts_fix.so.\n' >&2
+    exit 1
+fi
+
+real_bin="${UVCS_REAL_BIN:-/usr/bin/alcom}"
+
+if [[ ! -f "${lib}" || ! -r "${lib}" ]]; then
+    printf 'Error: required UVCS glibc 2.44 fts shim is missing or unreadable: %s\n' "${lib}" >&2
+    exit 1
+fi
+
+if [[ ! -f "${real_bin}" || ! -x "${real_bin}" ]]; then
+    printf 'Error: ALCOM executable is missing or not executable: %s\n' "${real_bin}" >&2
+    exit 1
+fi
+
+export UVCS_FTS_FIX_KEEP_FOR="${UVCS_FTS_FIX_KEEP_FOR:+${UVCS_FTS_FIX_KEEP_FOR}:}alcom"
+export LD_PRELOAD="${lib}${LD_PRELOAD:+:${LD_PRELOAD}}"
+exec -- "${real_bin}" "$@"
