@@ -30,7 +30,7 @@ This repository builds a small shared library (`libuvcs_fts_fix.so`) and wrapper
    cd uvcs-glibc-fts-fix
    ```
 
-3. Run `install.sh` for standalone UVCS, or add `--with-unity-launchers` to wrap Unity Hub and ALCOM too.
+3. For standalone UVCS only, run `bash install.sh`. To include Unity Hub and ALCOM, run `bash install.sh --with-unity-launchers`.
 
    ```bash
    # Standalone UVCS (cm, plasticgui, gluon):
@@ -48,8 +48,9 @@ This repository builds a small shared library (`libuvcs_fts_fix.so`) and wrapper
 
 5. Run `cm status` inside a UVCS workspace to confirm normal file detection.
 
-The `--with-unity-launchers` flag installs wrappers and desktop entries only for launchers present at `/usr/bin/unityhub` or `/usr/bin/alcom`.
-If a user desktop file already exists for a launcher, the installer copies it once to `<file>.pre-uvcs-fts-fix`.
+The default install creates three UVCS wrappers (`cm`, `plasticgui`, `gluon`) and three desktop entries (`unityvcs`, `plasticx`, `gluonx`).
+Adding `--with-unity-launchers` also installs wrappers and desktop entries for `/usr/bin/unityhub` and `/usr/bin/alcom` when present.
+If a user desktop file already exists for any of those five entries, the installer copies it once to `<file>.pre-uvcs-fts-fix`.
 
 ## Run Unity Editor with the shim directly
 
@@ -73,7 +74,9 @@ Once your distribution ships a fixed `glibc` or Unity ships an updated client, r
 
 2. Confirm that `which cm` resolves to `/usr/bin/cm` again.
 
-The uninstaller deletes only files marked by this project and restores any `.pre-uvcs-fts-fix` desktop backups.
+The uninstaller removes `~/.local/lib/libuvcs_fts_fix.so` by its project-specific filename.
+For the five wrappers and five desktop files, it removes only regular files carrying this project's marker comment.
+When it removes a marked desktop file, it restores any matching `.pre-uvcs-fts-fix` backup.
 
 ## Why UVCS fails on glibc 2.44
 
